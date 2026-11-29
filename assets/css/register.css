@@ -1,0 +1,62 @@
+/* CN5006 – Εμφάνιση αποκλειστικά της σελίδας εγγραφής. */
+/* Το γενικό aria-current του home.css είχε ίδιο χρώμα με το φόντο του κουμπιού. */
+.register-page .site-nav > a.button.button-primary[aria-current="page"] {
+    color: #fff;
+    background: #176557;
+    box-shadow: none;
+    font-weight: 750;
+}
+.register-page .site-nav > a.button.button-primary[aria-current="page"]:hover {
+    color: #fff;
+    background: #104c42;
+}
+.register-page .auth-main { padding-block: clamp(24px, 3vw, 44px); }
+.register-page .auth-layout {
+    max-width: 1200px;
+    grid-template-columns: minmax(0, .66fr) minmax(0, 1.34fr);
+}
+.register-page .auth-card { padding: clamp(24px, 3vw, 40px); }
+.register-page .auth-card h1 {
+    font-size: clamp(2.65rem, 4vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    color: #173a43;
+}
+.register-page .auth-card > .eyebrow { margin-bottom: 8px; }
+.register-page .auth-card .auth-description { margin-top: 10px; color: #40565b; }
+.register-page .registration-form { gap: 16px 18px; margin-top: 22px; }
+.register-page .auth-field { gap: 6px; align-content: start; }
+.register-page .auth-field label { font-size: 1rem; line-height: 1.45; color: #173a43; }
+.register-page .auth-field small { color: #40565b; font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.register-page .auth-field input, .register-page .auth-field select {
+    min-height: 46px; border-color: #819e96; padding: 9px 12px; font-size: 1rem;
+}
+.register-page .password-toggle { min-height: 46px; min-width: 88px; font-size: .88rem; border-color: #819e96; }
+.register-page .auth-submit { min-height: 48px; font-size: 1rem; }
+.register-page .auth-card .auth-switch { padding-top: 16px; margin-top: 18px; font-size: .95rem; }
+.register-page .auth-intro {
+    min-height: 0;
+    padding: clamp(24px, 3vw, 40px);
+    background-image: linear-gradient(180deg, rgba(17,45,52,.16), rgba(17,45,52,.97) 82%), url('../../pictures/library-reading-room.jpg');
+}
+.register-page .auth-intro h2 { font-size: clamp(2.1rem, 3.3vw, 3rem); font-weight: 700; }
+.register-page .auth-image-credit { font-size: .82rem; margin-top: 22px; color: #fff; }
+.register-page .registration-success { margin-top: 20px; padding: 14px; border-radius: 9px; border: 1px solid #a9ccba; color: #15583f; background: #eaf5ee; font-size: .94rem; }
+.register-page .registration-success a { display: inline-block; font-weight: 700; text-decoration: underline; }
+/* Δύο στήλες πεδίων μόνο όταν υπάρχει αρκετός χώρος. Η σειρά TAB παραμένει η σειρά HTML. */
+@media (min-width: 1100px) {
+    .register-page .registration-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .register-page .registration-form .auth-submit { grid-column: 1 / -1; }
+}
+@media (max-width: 1099px) and (min-width: 761px) {
+    .register-page .auth-layout { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); }
+}
+@media (max-width: 760px) {
+    .register-page .auth-layout { grid-template-columns: minmax(0, 1fr); }
+    .register-page .auth-intro { min-height: 230px; }
+    .register-page .auth-card { padding: clamp(20px, 5vw, 32px); }
+    .register-page .auth-main { padding-block: 20px; }
+}
+@media (max-width: 360px) {
+    .register-page .password-toggle { min-width: 0; }
+}

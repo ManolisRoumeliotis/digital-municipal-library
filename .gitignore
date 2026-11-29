@@ -1,0 +1,20 @@
+# Local settings and credentials
+/config/database.local.json
+.env
+.env.*
+!/.env.example
+*db_password.txt
+
+# IDE and local runtime artifacts
+/.idea/
+/.vscode/
+*.iml
+*.log
+Thumbs.db
+.DS_Store
+
+# Local backup archives (the clean submission SQL remains versioned)
+*.zip
+*.bak
+/database/*backup*.sql
+/database/*restore_test*.sql
