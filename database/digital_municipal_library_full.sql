@@ -161,3 +161,112 @@ CREATE TABLE `users` (
 
 -- Dump completed on 2026-11-29  0:38:41
 INSERT INTO roles (role_id, role_name) VALUES (1, 'member'), (2, 'librarian');
+
+
+-- PATCH 01: Cross-table book availability protection.
+-- Creates four triggers in the selected database; no seed data added.
+DELIMITER $$
+CREATE TRIGGER cn5006_availability_reservations_bi
+BEFORE INSERT ON reservations
+FOR EACH ROW
+BEGIN
+    DECLARE v_locked_book INT UNSIGNED DEFAULT NULL;
+    DECLARE v_conflict INT UNSIGNED DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_conflict = NULL;
+
+    IF NEW.status = 'active' THEN
+        -- Serialize acquisition of this physical copy across both tables.
+        SELECT book_id INTO v_locked_book
+        FROM books WHERE book_id = NEW.book_id FOR UPDATE;
+        IF v_locked_book IS NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy does not exist.';
+        END IF;
+
+        -- Current locking read, not a transaction snapshot.
+        SELECT loan_id INTO v_conflict
+        FROM loans WHERE active_book_id = NEW.book_id
+        LIMIT 1 FOR UPDATE;
+        IF v_conflict IS NOT NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy has an active loan.';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER cn5006_availability_reservations_bu
+BEFORE UPDATE ON reservations
+FOR EACH ROW
+BEGIN
+    DECLARE v_locked_book INT UNSIGNED DEFAULT NULL;
+    DECLARE v_conflict INT UNSIGNED DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_conflict = NULL;
+
+    IF NEW.status = 'active' THEN
+        -- Serialize acquisition of this physical copy across both tables.
+        SELECT book_id INTO v_locked_book
+        FROM books WHERE book_id = NEW.book_id FOR UPDATE;
+        IF v_locked_book IS NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy does not exist.';
+        END IF;
+
+        -- Current locking read, not a transaction snapshot.
+        SELECT loan_id INTO v_conflict
+        FROM loans WHERE active_book_id = NEW.book_id
+        LIMIT 1 FOR UPDATE;
+        IF v_conflict IS NOT NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy has an active loan.';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER cn5006_availability_loans_bi
+BEFORE INSERT ON loans
+FOR EACH ROW
+BEGIN
+    DECLARE v_locked_book INT UNSIGNED DEFAULT NULL;
+    DECLARE v_conflict INT UNSIGNED DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_conflict = NULL;
+
+    IF NEW.returned_at IS NULL THEN
+        -- Serialize acquisition of this physical copy across both tables.
+        SELECT book_id INTO v_locked_book
+        FROM books WHERE book_id = NEW.book_id FOR UPDATE;
+        IF v_locked_book IS NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy does not exist.';
+        END IF;
+
+        -- Current locking read, not a transaction snapshot.
+        SELECT reservation_id INTO v_conflict
+        FROM reservations WHERE active_book_id = NEW.book_id
+        LIMIT 1 FOR UPDATE;
+        IF v_conflict IS NOT NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy has an active reservation. Fulfil or cancel it first.';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER cn5006_availability_loans_bu
+BEFORE UPDATE ON loans
+FOR EACH ROW
+BEGIN
+    DECLARE v_locked_book INT UNSIGNED DEFAULT NULL;
+    DECLARE v_conflict INT UNSIGNED DEFAULT NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_conflict = NULL;
+
+    IF NEW.returned_at IS NULL THEN
+        -- Serialize acquisition of this physical copy across both tables.
+        SELECT book_id INTO v_locked_book
+        FROM books WHERE book_id = NEW.book_id FOR UPDATE;
+        IF v_locked_book IS NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy does not exist.';
+        END IF;
+
+        -- Current locking read, not a transaction snapshot.
+        SELECT reservation_id INTO v_conflict
+        FROM reservations WHERE active_book_id = NEW.book_id
+        LIMIT 1 FOR UPDATE;
+        IF v_conflict IS NOT NULL THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Book copy has an active reservation. Fulfil or cancel it first.';
+        END IF;
+    END IF;
+END$$
+DELIMITER ;
